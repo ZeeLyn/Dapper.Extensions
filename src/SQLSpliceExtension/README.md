@@ -28,4 +28,4 @@ ORDER BY Name {DESC#ASC}"
 - Place the caret in `descending` to highlight `{DESC#ASC}`. `Splice` uses `DESC` when the condition is true and `ASC` otherwise.
 - `'#'` sets the branch separator. The default separator is `:`. Moving the caret to the separator argument or out of the call clears the outline.
 
-The editor also supports lambda conditions, inline condition arrays, and SQL templates written as ordinary, verbatim, or raw string literals. You can use a `const string` initialized with a literal in the same file. Highlighting requires a single literal the editor can locate in the current file.
+The editor also supports lambda conditions, inline condition arrays, and SQL templates written as ordinary, verbatim, or raw string literals. In a project with C# 12 or later, you can write `.Splice('#', [customerId > 0, descending])`. Conditions before a spread element can still be mapped to SQL fragments. You can use a `const string` initialized with a literal in the same file. Highlighting requires a single literal the editor can locate in the current file.

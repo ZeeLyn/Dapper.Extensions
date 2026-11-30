@@ -10,7 +10,6 @@
 		<Version>5.6.0</Version>
 		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
 		<Authors>ZeeLyn</Authors>
-		<LangVersion>latest</LangVersion>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<PackageIcon>icon.jpg</PackageIcon>
 	</PropertyGroup>

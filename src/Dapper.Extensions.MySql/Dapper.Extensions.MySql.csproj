@@ -12,7 +12,6 @@
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageId>Dapper.Extensions.MySQL</PackageId>
 		<Product>Dapper.Extensions.MySQL</Product>
-		<LangVersion>latest</LangVersion>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<PackageIcon>icon.jpg</PackageIcon>
 	</PropertyGroup>

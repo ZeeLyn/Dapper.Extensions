@@ -27,6 +27,24 @@ namespace XUnitTest
         [InlineData("\"{a}{b}\".Splice('#', new System.Func<bool>[] { () => true, () => $$false });", "{b}")]
         [InlineData("\"{a}{b}\".Splice(conditions: new bool[] { true, f$$alse });", "{b}")]
         [InlineData("\"{a}{b}\".Splice(conditions: new[] { true, f$$alse }, elseSplitChar: '#');", "{b}")]
+        [InlineData(""" "{a}{b}".Splice([true, f$$alse]);""", "{b}")]
+        [InlineData(""" "{a}{b}".Splice('#', conditions: [() => true, () => $$false]);""", "{b}")]
+        [InlineData(""" "{a}{b}".Splice([true, $$]);""", "{b}")]
+        [InlineData(""" "{a}{b}".Splice($$[true, false]);""", null)]
+        [InlineData("""bool[] rest = [false]; "{a}{b}".Splice([$$true, ..rest]);""", "{a}")]
+        [InlineData("""bool[] rest = [false]; "{a}{b}".Splice([true, ..$$rest]);""", null)]
+        [InlineData("""bool[] rest = [false]; "{a}{b}".Splice([..rest, $$true]);""", null)]
+        [InlineData("""
+            "{a}{b}".Splice([() => true, () =>
+            {
+                outer: while (true)
+                {
+                    while (true)
+                        break $$outer;
+                }
+                return false;
+            }]);
+            """, "{b}")]
         [InlineData("SqlExtensions.Splice(\"{a}{b}\", true, f$$alse);", "{b}")]
         [InlineData("SqlExtensions.Splice(conditions: new[] { true, $$false }, sql: \"{a}{b}\");", "{b}")]
         [InlineData("const string sql = @\"{a}{b}\"; sql.Splice(true, $$false);", "{b}")]
@@ -47,7 +65,7 @@ namespace XUnitTest
             var markedSource = Usings + code;
             var position = markedSource.IndexOf("$$", StringComparison.Ordinal);
             var source = markedSource.Remove(position, 2);
-            var tree = CSharpSyntaxTree.ParseText(source);
+            var tree = CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.CSharp15));
             var compilation = CSharpCompilation.Create("SpliceHighlightTest", new[] { tree }, new[]
             {
                 MetadataReference.CreateFromFile(typeof(object).Assembly.Location),

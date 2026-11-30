@@ -11,7 +11,6 @@
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageId>Dapper.Extensions.ODBC</PackageId>
 		<Product>Dapper.Extensions.ODBC</Product>
-		<LangVersion>latest</LangVersion>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<PackageIcon>icon.jpg</PackageIcon>
 	</PropertyGroup>

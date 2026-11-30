@@ -2,6 +2,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -15,6 +16,9 @@ namespace SQLSpliceExtension
         private static readonly Regex RegularStringBraces = new Regex(
             @"\\(?:u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8}|x[0-9a-fA-F]{1,4}|.)|[{}]");
         private static readonly Regex LiteralBraces = new Regex("[{}]");
+        // Resolve the syntax kind from the host so older Visual Studio versions can still load the extension.
+        private static readonly SyntaxKind CollectionExpressionKind = Enum.TryParse("CollectionExpression", out SyntaxKind collectionKind)
+            ? collectionKind : SyntaxKind.None;
 
         internal static IEnumerable<InvocationExpressionSyntax> FindCalls(SyntaxNode root, int position)
         {
@@ -88,7 +92,10 @@ namespace SQLSpliceExtension
                             return null;
                         conditionIndex = IndexAt(initializer.Expressions, position);
                     }
-                    // shortcut: only inline array elements have a source position, add other forms if their element syntax can be mapped
+                    else if (expression.IsKind(CollectionExpressionKind))
+                    {
+                        conditionIndex = CollectionConditionIndex(expression, position);
+                    }
                     else if (model.GetTypeInfo(expression, cancellationToken).ConvertedType is IArrayTypeSymbol)
                     {
                         return null;
@@ -138,11 +145,34 @@ namespace SQLSpliceExtension
         private static int IndexAt<T>(SeparatedSyntaxList<T> list, int position) where T : SyntaxNode
             => list.GetSeparators().TakeWhile(separator => separator.SpanStart < position).Count();
 
+        private static int CollectionConditionIndex(ExpressionSyntax collection, int position)
+        {
+            if (position < collection.GetFirstToken().Span.End || position > collection.GetLastToken(includeZeroWidth: true).SpanStart)
+                return -1;
+
+            var index = 0;
+            foreach (var child in collection.ChildNodesAndTokens())
+            {
+                if (child.IsKind(SyntaxKind.CommaToken))
+                {
+                    if (child.SpanStart >= position)
+                        break;
+                    index++;
+                }
+                // shortcut: stop at a spread whose length may be unknown, handle it if static spread sizes are needed
+                else if (child.AsNode()?.GetFirstToken().IsKind(SyntaxKind.DotDotToken) == true)
+                {
+                    return -1;
+                }
+            }
+            return index;
+        }
+
         private static TextSpan? FindFragment(SyntaxToken token, int index)
         {
             var text = token.Text;
-            var regular = text.StartsWith("\"", System.StringComparison.Ordinal)
-                && !text.StartsWith("\"\"\"", System.StringComparison.Ordinal);
+            var regular = text.StartsWith("\"", StringComparison.Ordinal)
+                && !text.StartsWith("\"\"\"", StringComparison.Ordinal);
             var start = -1;
             foreach (Match match in (regular ? RegularStringBraces : LiteralBraces).Matches(text))
             {

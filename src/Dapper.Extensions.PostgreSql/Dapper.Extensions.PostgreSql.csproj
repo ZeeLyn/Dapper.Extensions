@@ -12,7 +12,6 @@
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageId>Dapper.Extensions.PostgreSQL</PackageId>
 		<Product>Dapper.Extensions.PostgreSQL</Product>
-		<LangVersion>latest</LangVersion>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<PackageIcon>icon.jpg</PackageIcon>
 	</PropertyGroup>

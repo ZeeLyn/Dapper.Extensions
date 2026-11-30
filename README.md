@@ -12,7 +12,7 @@ A Dapper extension library for .NET applications.
 
 This guide describes the current repository APIs. The new Microsoft DI overloads and `FromDapperAttribute` are available in this source tree and require a package release containing these changes.
 
-All ten library projects include a `net11.0` target alongside their existing frameworks. The console example, web example and test project target both .NET 10 and .NET 11. Building this repository requires .NET SDK 11.0.100 or a later patch in the same feature band, as configured in `global.json`. Existing target frameworks remain available to package consumers.
+All ten library projects include a `net11.0` target alongside their existing frameworks. The console example, web example and test project target both .NET 10 and .NET 11. The projects compile with C# 15 and require .NET SDK 11.0.100 or a later patch in the same feature band, as configured in `global.json`. Use Visual Studio 2026 with C# 15 support to build the VSIX project. Existing target frameworks remain available to package consumers.
 
 ```shell
 dotnet build Dapper.Extensions.sln -c Release
