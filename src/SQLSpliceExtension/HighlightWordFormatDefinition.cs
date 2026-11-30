@@ -1,20 +1,21 @@
 ﻿using Microsoft.VisualStudio.Text.Classification;
 using Microsoft.VisualStudio.Utilities;
 using System.ComponentModel.Composition;
+using System.Windows;
 using System.Windows.Media;
 
 namespace SQLSpliceExtension
 {
     [Export(typeof(EditorFormatDefinition))]
-    [Name("MarkerFormatDefinition/HighlightWordFormatDefinition")]
+    [Name(HighlightWordTag.FormatName)]
     [UserVisible(true)]
     public class HighlightWordFormatDefinition : MarkerFormatDefinition
     {
         public HighlightWordFormatDefinition()
         {
-            //this.BackgroundColor = Color.FromRgb(9, 240, 180);
-            this.ForegroundColor = Color.FromRgb(9, 240, 180);
-            this.ZOrder = 999;
+            DisplayName = "SQL Splice Fragment";
+            Border = new Pen(SystemColors.HighlightBrush, 1);
+            ZOrder = 5;
         }
     }
 }

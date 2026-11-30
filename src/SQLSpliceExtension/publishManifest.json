@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json.schemastore.org/vsix-publish.json",
+  "categories": ["coding"],
+  "identity": {
+    "internalName": "SQLSpliceHighlight"
+  },
+  "overview": "README.md",
+  "publisher": "1100100",
+  "repo": "https://github.com/ZeeLyn/Dapper.Extensions"
+}
