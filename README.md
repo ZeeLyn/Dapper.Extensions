@@ -475,6 +475,8 @@ Configure MiniProfiler and its profiling session in the host application as well
 
 ### Conditional SQL fragments
 
+`Splice` keeps C# condition logic outside the SQL template, preserving the query's complete, readable structure. Optional fragments stay in their SQL positions, making it easy to follow how the query is composed and inspect the final SQL returned by the method.
+
 `Splice` consumes brace-delimited fragments in order. `{fragment}` keeps its SQL when the corresponding condition is true; `{whenTrue:whenFalse}` chooses one branch. Use it for SQL structure and keep data in parameters:
 
 ```csharp
@@ -488,6 +490,56 @@ var filtered = await db.QueryAsync<Contact>(sql, new { Id = id });
 ```
 
 This produces `SELECT Id, Name FROM Contact WHERE 1 = 1 AND Id = @Id ORDER BY Id ASC`. Supply one condition per fragment; nested braces and literal braces in SQL are not handled by a SQL parser. An overload accepts a custom branch separator instead of `:`.
+
+#### Highlight SQL fragments in Visual Studio
+
+**SQLSpliceHighlight** highlights the SQL fragment controlled by the condition at the caret, making it easier to check a `Splice` call without counting fragments manually.
+
+Install it from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=1100100.SQLSpliceHighlight), or search for **SQLSpliceHighlight** under **Extensions > Manage Extensions** in Visual Studio. You can also open its `.vsix` installer. The extension targets x64 Visual Studio 2022 version 17.1 and later, including Visual Studio 2026. Open a C# project that references Dapper.Extensions and import `Dapper.Extensions`.
+
+Move the caret between conditions to highlight the corresponding SQL fragments:
+
+![SQLSpliceHighlight outlining the SQL fragment corresponding to the active Splice condition](https://raw.githubusercontent.com/ZeeLyn/Dapper.Extensions/master/assets/vsix.gif)
+
+```csharp
+using Dapper.Extensions;
+
+var id = 42;
+var descending = false;
+
+var sql = @"SELECT Id, Name FROM Contact
+WHERE 1 = 1 {AND Id = @Id}
+ORDER BY Id {DESC#ASC}"
+    .Splice('#',
+        id > 0,
+        descending);
+
+var filtered = await db.QueryAsync<Contact>(sql, new { Id = id });
+```
+
+| Caret position | Highlighted SQL fragment | Result with the values above |
+| --- | --- | --- |
+| Inside `id > 0` | `{AND Id = @Id}` | Keeps `AND Id = @Id` because `id > 0` is true. |
+| Inside `descending` | `{DESC#ASC}` | Selects `ASC` because `descending` is false. |
+
+The generated SQL is:
+
+```sql
+SELECT Id, Name FROM Contact
+WHERE 1 = 1 AND Id = @Id
+ORDER BY Id ASC
+```
+
+`'#'` is the true/false branch separator, not a condition. Move the caret to the separator argument or outside the `Splice` call to clear the outline. The default separator is `:`; the extension also recognizes the default `.Splice(id > 0, descending)` form.
+
+With C# 12 or later, an inline condition array works too:
+
+```csharp
+var sql = "SELECT Id, Name FROM Contact WHERE 1 = 1 {AND Id = @Id} ORDER BY Id {DESC#ASC}"
+    .Splice('#', [id > 0, descending]);
+```
+
+Place the caret inside either array element to highlight its fragment. Lambda conditions, multiline calls, ordinary/verbatim/raw string literals, and `const string` templates initialized with a literal in the same file are also supported. Highlighting requires a single SQL literal the editor can locate; dynamically assembled or interpolated templates and condition arrays stored in variables cannot be mapped. This is an editor aid: it outlines the whole corresponding fragment and does not evaluate conditions or preview the selected branch at runtime. Keep query values in SQL parameters as in the example above. See the [extension guide](https://github.com/ZeeLyn/Dapper.Extensions/blob/master/src/SQLSpliceExtension/README.md) for more details.
 
 ### Snowflake IDs
 
